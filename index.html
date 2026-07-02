@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر 5qlut | خدمات رقمية احترافية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #0f172a; color: #e2e8f0; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .gradient-text { background: linear-gradient(to right, #60a5fa, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- نافذة التنقل -->
+    <nav class="glass sticky top-0 z-50 p-4 flex justify-between items-center px-6 border-b border-slate-700">
+        <h1 class="text-2xl font-black gradient-text">5QLUT</h1>
+        <div class="flex gap-4">
+            <a href="https://wa.me/213552340837" class="bg-green-600 px-4 py-2 rounded-full text-sm font-bold shadow-lg hover:bg-green-500 transition">واتساب</a>
+        </div>
+    </nav>
+
+    <header class="text-center py-12 px-4">
+        <h2 class="text-4xl md:text-5xl font-black mb-4">خدمات 5QLUT الرقمية</h2>
+        <p class="text-gray-400 text-lg">اختر الخدمة، أرسل بياناتك، وادفع عبر بريدي موب بسهولة.</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4 grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="services-grid">
+    </main>
+
+    <!-- نموذج الطلب -->
+    <div id="order-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 w-full max-w-md p-6 rounded-3xl border border-slate-700 shadow-2xl">
+            <h3 id="modal-title" class="text-xl font-bold mb-4 text-white">طلب الخدمة</h3>
+            <div class="space-y-4">
+                <input type="text" id="cust-name" placeholder="الاسم الكامل" class="w-full p-3 bg-slate-800 rounded-lg outline-none border border-slate-600 focus:border-blue-500 text-white">
+                <input type="tel" id="cust-phone" placeholder="رقم الهاتف (05/06/07...)" class="w-full p-3 bg-slate-800 rounded-lg outline-none border border-slate-600 focus:border-blue-500 text-white" maxlength="10">
+                <select id="pay-method" class="w-full p-3 bg-slate-800 rounded-lg outline-none border border-slate-600 focus:border-blue-500 text-white">
+                    <option value="بريدي موب">بريدي موب (CCP)</option>
+                    <option value="Binance">Binance (USDT)</option>
+                </select>
+                <button onclick="processOrder()" class="w-full bg-blue-600 py-3 rounded-xl font-bold hover:bg-blue-500 transition text-white">تأكيد الطلب</button>
+                <button onclick="closeModal()" class="w-full text-gray-500 hover:text-white">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- شاشة ملخص الطلب (التي تظهر بعد التأكيد) -->
+    <div id="summary-screen" class="hidden fixed inset-0 bg-slate-900 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-800 w-full max-w-lg p-8 rounded-3xl border border-blue-500 shadow-2xl text-center">
+            <h2 class="text-2xl font-black text-green-400 mb-4">تم تسجيل طلبك بنجاح! 🎉</h2>
+            <p class="text-sm text-slate-300 mb-6">الخطوة الأخيرة: قم بأخذ لقطة شاشة (Screenshot) لهذا الوصل وأرسلها لنا.</p>
+            
+            <div id="summary-details" class="text-right space-y-2 text-slate-300 mb-6 bg-slate-900 p-4 rounded-xl">
+                <!-- سيتم ملؤه بالـ JS -->
+            </div>
+            
+            <div class="bg-blue-900/30 p-4 rounded-xl border border-blue-500/30 text-right">
+                <h4 class="font-bold text-white mb-2">طريقة تأكيد الدفع:</h4>
+                <p class="text-sm text-slate-300 mb-4">أرسل "لقطة الشاشة" (Screenshot) للوصل إلى:</p>
+                <div class="flex flex-col gap-2">
+                    <a href="https://wa.me/213552340837" class="bg-green-600 text-center py-2 rounded-lg font-bold hover:bg-green-500">واتساب</a>
+                    <a href="https://instagram.com/_5qlut" class="bg-pink-600 text-center py-2 rounded-lg font-bold hover:bg-pink-500">إنستغرام</a>
+                </div>
+                <div class="mt-4 pt-4 border-t border-blue-500/30">
+                    <p class="text-sm text-slate-300 mb-2">أو أرسل الوصل إلى بريدنا الإلكتروني:</p>
+                    <div class="flex items-center justify-between bg-slate-950 p-3 rounded-lg border border-slate-700">
+                        <span id="email-text" class="text-blue-400 font-bold select-all text-xs">taj72717@gmail.com</span>
+                        <button onclick="copyEmail()" class="bg-blue-600 px-3 py-1 rounded text-xs font-bold hover:bg-blue-500">نسخ</button>
+                    </div>
+                </div>
+            </div>
+            <button onclick="location.reload()" class="w-full mt-6 bg-slate-700 py-3 rounded-xl hover:bg-slate-600 text-white">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        const services = [
+            {name: "بطاقة ستيم $5", price: 1560},
+            {name: "بطاقة ستيم $10", price: 3000},
+            {name: "بطاقة ستيم $15", price: 4580},
+            {name: "اشتراك نتفليكس 4K (شهر/6 شاشات)", price: 3200},
+            {name: "توثيق إنستا (شخصي/بزنس)", price: 2000},
+            {name: "300 ألف إعجاب إنستا", price: 3380},
+            {name: "100 ألف متابع إنستا", price: 9360},
+            {name: "100 ألف متابع فيسبوك", price: 12220},
+            {name: "10 آلاف متابع تيك توك", price: 6240},
+            {name: "حسابات ستيم جاهزة (مكتبة ضخمة)", price: 1000},
+            {name: "تلجرام بريميم (أسبوع)", price: 600}
+        ];
+
+        function renderServices() {
+            const grid = document.getElementById('services-grid');
+            grid.innerHTML = services.map(s => `
+                <div class="glass p-6 rounded-2xl hover:scale-105 transition duration-300 flex flex-col justify-between">
+                    <h4 class="text-lg font-bold text-white mb-2">${s.name}</h4>
+                    <p class="text-blue-400 font-black text-xl mb-4">${s.price.toLocaleString()} دج</p>
+                    <button onclick="openModal('${s.name}', ${s.price})" class="w-full bg-slate-700 py-2 rounded-lg hover:bg-blue-600 transition text-white">طلب الآن</button>
+                </div>
+            `).join('');
+        }
+
+        let selectedService = "";
+        let selectedPrice = 0;
+
+        function openModal(name, price) {
+            selectedService = name;
+            selectedPrice = price;
+            document.getElementById('modal-title').innerText = "طلب: " + name;
+            document.getElementById('order-modal').classList.remove('hidden');
+        }
+
+        function closeModal() { document.getElementById('order-modal').classList.add('hidden'); }
+
+        function copyEmail() {
+            const email = "taj72717@gmail.com";
+            navigator.clipboard.writeText(email).then(() => {
+                alert("تم نسخ البريد الإلكتروني بنجاح!");
+            });
+        }
+
+        function processOrder() {
+            const name = document.getElementById('cust-name').value;
+            const phone = document.getElementById('cust-phone').value;
+            const pay = document.getElementById('pay-method').value;
+            const phoneRegex = /^(05|06|07)\d{8}$/;
+            
+            if(!name || !phone) { alert("من فضلك املأ جميع البيانات"); return; }
+            if(!phoneRegex.test(phone)) { alert("رقم الهاتف غير صحيح!"); return; }
+
+            // تحديد معلومات الدفع حسب الاختيار
+            const paymentDetails = pay === 'بريدي موب' 
+                ? 'الـ RIP: 00799999000646256692 (CCP)' 
+                : 'معرف Binance: 90656833 (USDT)';
+
+            // ملء بيانات الملخص مع معلومات الدفع
+            document.getElementById('summary-details').innerHTML = `
+                <p><span class="text-slate-500">الاسم:</span> ${name}</p>
+                <p><span class="text-slate-500">رقم الهاتف:</span> ${phone}</p>
+                <p><span class="text-slate-500">الخدمة:</span> ${selectedService}</p>
+                <p><span class="text-slate-500">المبلغ:</span> ${selectedPrice.toLocaleString()} دج</p>
+                <p><span class="text-slate-500">طريقة الدفع:</span> ${pay}</p>
+                <div class="mt-3 p-3 bg-blue-900/50 rounded-lg border border-blue-400 text-white font-bold">
+                    ${paymentDetails}
+                </div>
+            `;
+            
+            closeModal();
+            document.getElementById('summary-screen').classList.remove('hidden');
+        }
+
+        renderServices();
+    </script>
+</body>
+</html>
